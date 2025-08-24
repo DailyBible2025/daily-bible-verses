@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Bible Verse</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('https://source.unsplash.com/1920x1080/?nature,bible') no-repeat center center/cover;
+      filter: brightness(0.4);
+      z-index: -1;
+    }
+  </style>
+</head>
+<body class="text-white font-sans min-h-screen flex flex-col items-center justify-center text-center p-4">
+
+  <!-- Logo -->
+  <header class="mb-8">
+    <h1 class="text-4xl font-bold tracking-wide">✦ Daily Bible Verse ✦</h1>
+  </header>
+
+  <!-- Main verse block -->
+  <main class="bg-black/50 rounded-2xl p-6 shadow-lg max-w-2xl animate-fadeIn">
+    <p id="verse" class="text-2xl font-semibold mb-4">"For God so loved the world..."</p>
+    <p id="reference" class="text-lg italic mb-6">John 3:16</p>
+
+    <!-- Explanation -->
+    <p id="explanation" class="text-base text-gray-300 mb-6">This verse reminds us of God's immense love and sacrifice, offering eternal life through faith in Jesus.</p>
+
+    <!-- Translation buttons -->
+    <div class="flex flex-wrap justify-center gap-2 mb-6">
+      <button onclick="setTranslation('KJV')" class="bg-yellow-600 hover:bg-yellow-500 px-3 py-1 rounded-xl">KJV</button>
+      <button onclick="setTranslation('NIV')" class="bg-yellow-600 hover:bg-yellow-500 px-3 py-1 rounded-xl">NIV</button>
+      <button onclick="setTranslation('ESV')" class="bg-yellow-600 hover:bg-yellow-500 px-3 py-1 rounded-xl">ESV</button>
+      <button onclick="setTranslation('NLT')" class="bg-yellow-600 hover:bg-yellow-500 px-3 py-1 rounded-xl">NLT</button>
+    </div>
+
+    <!-- Navigation buttons -->
+    <div class="flex justify-center gap-4 mb-6">
+      <button onclick="prevVerse()" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-2xl">⟵ Previous</button>
+      <button onclick="nextVerse()" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-2xl">Next ⟶</button>
+    </div>
+
+    <!-- Share button -->
+    <button onclick="shareVerse()" class="bg-green-700 hover:bg-green-600 px-4 py-2 rounded-2xl">Share Verse</button>
+  </main>
+
+  <!-- Quote of the day -->
+  <section class="mt-8 bg-black/40 rounded-xl p-4 max-w-lg">
+    <h2 class="text-xl font-bold mb-2">Quote of the Day</h2>
+    <p id="quote" class="italic text-gray-300">“Faith is taking the first step even when you don’t see the whole staircase.” – Martin Luther King Jr.</p>
+  </section>
+
+  <!-- Optional notes -->
+  <section class="mt-6 bg-black/40 rounded-xl p-4 max-w-lg w-full">
+    <h2 class="text-lg font-semibold mb-2">My Notes</h2>
+    <textarea id="notes" class="w-full h-24 p-2 text-black rounded-lg" placeholder="Write your thoughts here..."></textarea>
+  </section>
+
+  <script>
+    // Example data (later replace with API or JSON file)
+    const verses = [
+      {
+        reference: "John 3:16",
+        text: {
+          KJV: "For God so loved the world, that he gave his only begotten Son...",
+          NIV: "For God so loved the world that he gave his one and only Son...",
+          ESV: "For God so loved the world, that he gave his only Son...",
+          NLT: "For this is how God loved the world: He gave his one and only Son..."
+        },
+        explanation: "This verse reminds us of God's immense love and sacrifice."
+      },
+      {
+        reference: "Psalm 23:1",
+        text: {
+          KJV: "The Lord is my shepherd; I shall not want.",
+          NIV: "The Lord is my shepherd, I lack nothing.",
+          ESV: "The Lord is my shepherd; I shall not want.",
+          NLT: "The Lord is my shepherd; I have all that I need."
+        },
+        explanation: "David expresses God's provision and care as a shepherd."
+      }
+    ];
+
+    let currentIndex = 0;
+    let currentTranslation = 'KJV';
+
+    function renderVerse() {
+      const verse = verses[currentIndex];
+      document.getElementById('verse').innerText = verse.text[currentTranslation];
+      document.getElementById('reference').innerText = verse.reference;
+      document.getElementById('explanation').innerText = verse.explanation;
+    }
+
+    function setTranslation(t) {
+      currentTranslation = t;
+      renderVerse();
+    }
+
+    function nextVerse() {
+      currentIndex = (currentIndex + 1) % verses.length;
+      renderVerse();
+    }
+
+    function prevVerse() {
+      currentIndex = (currentIndex - 1 + verses.length) % verses.length;
+      renderVerse();
+    }
+
+    function shareVerse() {
+      const verse = verses[currentIndex];
+      const text = `${verse.text[currentTranslation]} — ${verse.reference}`;
+      if (navigator.share) {
+        navigator.share({ text });
+      } else {
+        alert("Copy this verse:\n" + text);
+      }
+    }
+
+    // Save notes locally
+    const notesEl = document.getElementById('notes');
+    notesEl.value = localStorage.getItem('myNotes') || '';
+    notesEl.addEventListener('input', () => {
+      localStorage.setItem('myNotes', notesEl.value);
+    });
+
+    // Initial render
+    renderVerse();
+  </script>
+</body>
+</html>
